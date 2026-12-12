@@ -1,0 +1,30 @@
+name: Executar FraudGuard
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['FraudGuard.ipynb', 'requirements.txt', 'validar.py']
+permissions:
+  contents: write
+jobs:
+  notebook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -q -r requirements.txt
+      - run: jupyter nbconvert --execute --inplace --ExecutePreprocessor.timeout=1200 FraudGuard.ipynb
+      - run: python validar.py
+      - name: Registrar apenas resultados validados
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add FraudGuard.ipynb resultados/*.png resultados/metricas.json
+          git diff --cached --quiet || git commit -m 'Registra execução validada do notebook e gráficos'
+          git push origin HEAD:main
