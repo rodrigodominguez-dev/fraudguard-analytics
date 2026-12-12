@@ -1,0 +1,10 @@
+numpy==1.26.4
+pandas==2.2.3
+matplotlib==3.9.4
+scikit-learn==1.6.1
+xgboost==2.1.4
+shap==0.47.2
+numba==0.61.2
+ipykernel==6.29.5
+nbconvert==7.16.6
+nbformat==5.10.4
